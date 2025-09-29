@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>အလေးချိန်နှင့် ဈေးနှုန်း တွက်ချက်ရေး</title>
+    <!-- Tailwind CSS CDN ကို ထည့်သွင်းခြင်း -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Google Fonts မှ Inter ကို အသုံးပြုပြီး မြန်မာစာအတွက် သင့်လျော်သော Font Stack သတ်မှတ်ခြင်း */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Myanmar", sans-serif;
+            background-color: #f3f4f6; /* Light gray background */
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        .container {
+            max-width: 450px; 
+            width: 100%;
+        }
+        .section-box {
+            background-color: #ffffff; /* White background for premium look */
+            padding: 1.25rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.05); /* Soft, deep shadow */
+        }
+        .input-style {
+            padding: 0.6rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            width: 100%;
+            transition: all 0.2s ease-in-out;
+            background-color: #fafafa;
+        }
+        .input-style:focus {
+            border-color: #4f46e5; /* Indigo focus */
+            box-shadow: 0 0 0 1px #4f46e5;
+            outline: none;
+            background-color: #ffffff;
+        }
+        .tab-button {
+            padding: 0.6rem 1rem;
+            font-weight: 600;
+            border-radius: 0.5rem;
+            transition: all 0.2s;
+            cursor: pointer;
+            text-align: center;
+            flex-grow: 1;
+        }
+        .tab-active {
+            background-color: #10b981; /* Green */
+            color: white;
+            box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3);
+        }
+        .tab-inactive {
+            background-color: #f3f4f6; /* Light gray */
+            color: #4b5563;
+        }
+        .section-header {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #374151;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container space-y-5 mt-4">
+
+    <!-- Header -->
+    <div class="text-center mb-3">
+        <h1 class="text-2xl font-extrabold text-indigo-700">မြန်မာ အလေးချိန် တွက်စက်</h1>
+        <p class="text-sm text-gray-500 font-medium mt-1">
+            ကီလိုဂရမ်၊ ပိသာ နှင့် ဈေးနှုန်း တွက်ချက်မှု
+        </p>
+    </div>
+
+    <!-- က။ တွက်ချက်မှု ပုံစံရွေးချယ်ရန် -->
+    <div class="section-box space-y-4">
+        <h2 class="section-header">က။ တွက်ချက်မှု ပုံစံရွေးချယ်ရန်</h2>
+
+        <!-- Tabs -->
+        <div class="flex p-1 bg-gray-100 rounded-lg shadow-inner gap-1.5">
+            <button id="weightTab" class="tab-button tab-active" onclick="switchMode('weight')">အလေးချိန်ဖြင့် တွက်ချက်မည်</button>
+            <button id="priceTab" class="tab-button tab-inactive" onclick="switchMode('price')">ဈေးနှုန်းဖြင့် တွက်ချက်မည်</button>
+        </div>
+
+        <!-- Input Fields - Mode Dependent -->
+        <div id="weightInputs" class="space-y-3 pt-2">
+            <h3 class="block text-base font-semibold text-gray-700">ထည့်သွင်းလိုသော အလေးချိန်</h3>
+            <div class="flex gap-3">
+                <div class="w-1/2">
+                    <label for="inputQuantity" class="block text-xs font-medium text-gray-500 mb-1">ပမာဏ</label>
+                    <input type="number" id="inputQuantity" value="1" min="0" step="0.001"
+                           class="input-style" placeholder="ပမာဏ" oninput="calculate()">
+                </div>
+                <div class="w-1/2">
+                    <label for="inputUnit" class="block text-xs font-medium text-gray-500 mb-1">မူလယူနစ်</label>
+                    <select id="inputUnit" class="input-style" onchange="calculate()">
+                        <option value="kg">ကီလိုဂရမ် (Kg)</option>
+                        <option value="g">ဂရမ် (g)</option>
+                        <option value="peittha">ပိသာ</option>
+                        <option value="kyat_thar" selected>ကျပ်သား</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <div id="priceInputs" class="space-y-3 pt-2 hidden">
+            <h3 class="block text-base font-semibold text-gray-700">သုံးစွဲလိုသော ငွေပမာဏ</h3>
+            <label for="inputMoney" class="block text-xs font-medium text-gray-500 mb-1">ငွေပမာဏ (MMK)</label>
+            <input type="number" id="inputMoney" value="5000" min="0" step="100"
+                   class="input-style text-indigo-700 font-semibold" 
+                   placeholder="ငွေပမာဏ ထည့်ပါ" oninput="calculate()">
+        </div>
+    </div>
+
+    <!-- ခ။ ဈေးနှုန်း သတ်မှတ်ချက် -->
+    <div class="section-box space-y-4">
+        <h2 class="section-header">ခ။ ဈေးနှုန်း သတ်မှတ်ချက်</h2>
+
+        <!-- ဈေးနှုန်း (MMK) -->
+        <div>
+            <label for="inputPrice" class="block text-sm font-medium text-gray-600 mb-1">စုစုပေါင်း ဈေးနှုန်း (MMK)</label>
+            <input type="number" id="inputPrice" value="25000" min="0" step="100"
+                   class="input-style text-red-700 font-bold"
+                   placeholder="ဈေးနှုန်း ထည့်ပါ" oninput="calculate()">
+        </div>
+
+        <!-- အခြေခံ ပမာဏနှင့် ယူနစ် -->
+        <div class="flex gap-3">
+            <div class="w-1/2">
+                <label for="baseQuantity" class="block text-sm font-medium text-gray-600 mb-1">အခြေခံ ပမာဏ</label>
+                <input type="number" id="baseQuantity" value="1" min="0.001" step="0.1"
+                       class="input-style" oninput="calculate()">
+            </div>
+            <div class="w-1/2">
+                <label for="baseUnit" class="block text-sm font-medium text-gray-600 mb-1">အခြေခံ ယူနစ်</label>
+                <select id="baseUnit" class="input-style" onchange="calculate()">
+                    <option value="kg">ကီလိုဂရမ် (Kg)</option>
+                    <option value="g">ဂရမ် (g)</option>
+                    <option value="peittha">ပိသာ</option>
+                    <option value="kyat_thar" selected>ကျပ်သား</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- အခြေခံ ယူနစ် ဈေးနှုန်း ပြသချက် -->
+        <div id="pricePerBaseUnit" class="text-center mt-3 p-3 bg-yellow-50 rounded-lg border border-yellow-300">
+            <span class="text-sm font-semibold text-gray-700">
+                (၁ ကျပ်သား တန်ဖိုး: <span class="font-bold text-lg text-red-600" id="calculatedRate">...</span> MMK)
+            </span>
+        </div>
+    </div>
+
+    <!-- ဂ။ ရလဒ် တွက်ထုတ်သော ယူနစ်နှင့် အနှစ်ချုပ် -->
+    <div class="section-box space-y-4">
+        <h2 class="section-header">ဂ။ ရလဒ် တွက်ထုတ်သော ယူနစ်နှင့် အနှစ်ချုပ်</h2>
+        
+        <!-- ရလဒ် ယူနစ် ရွေးချယ်မှု -->
+        <label for="resultUnit" class="block text-sm font-medium text-gray-600 mb-1">ရလဒ် ယူနစ် ရွေးချယ်မှု</label>
+        <select id="resultUnit" class="input-style" onchange="displayConversionResults()">
+            <option value="kyat_thar" selected>ကျပ်သား</option>
+            <option value="peittha">ပိသာ</option>
+            <option value="kg">ကီလိုဂရမ် (Kg)</option>
+            <option value="g">ဂရမ် (g)</option>
+        </select>
+
+        <!-- ပြောင်းလဲထားသော အလေးချိန်များ (အားလုံးကို ဖော်ပြမည်) -->
+        <div id="conversionResults" class="space-y-2 pt-4">
+            <!-- Output fields populated by JS -->
+        </div>
+
+        <!-- စုစုပေါင်း ကုန်ကျငွေ သို့မဟုတ် အလေးချိန် (Total Cost or Total Weight) -->
+        <div class="text-center p-4 bg-indigo-50 rounded-lg shadow-xl border-2 border-indigo-500 mt-4">
+            <h3 id="finalOutputLabel" class="text-xl font-bold text-indigo-800 mb-1">စုစုပေါင်း ကုန်ကျငွေ</h3>
+            <span id="finalOutputValue" class="text-4xl font-extrabold text-indigo-700 font-mono">၀ ကျပ်</span>
+        </div>
+    </div>
+    
+    <p class="text-xs text-gray-500 pt-3 text-center">
+        *တွက်ချက်မှုများသည် အနီးစပ်ဆုံး ကိန်းဂဏန်းများ (၁ ပိသာ = ၁.၆၃၂၉၃ ကီလိုဂရမ်) ကို အသုံးပြုထားပါသည်။
+    </p>
+
+</div>
+
+<script>
+    // ကိန်းသေများ (ဂရမ်ကို အခြေခံယူနစ်အဖြစ် သတ်မှတ်သည်)
+    const CONVERSION_FACTORS = {
+        'kg': 1000,          // 1 Kg = 1000 g
+        'g': 1,              // 1 g = 1 g (Base Unit)
+        'peittha': 1632.93,  // 1 Peittha = 1632.93 g
+        'kyat_thar': 16.3293 // 1 Kyat Thar = 16.3293 g
+    };
+    
+    const UNIT_NAMES = {
+        'kg': 'ကီလိုဂရမ် (Kg)',
+        'g': 'ဂရမ် (g)',
+        'peittha': 'ပိသာ',
+        'kyat_thar': 'ကျပ်သား'
+    };
+    
+    // UI elements များကို ရယူခြင်း
+    const weightTab = document.getElementById('weightTab');
+    const priceTab = document.getElementById('priceTab');
+    const weightInputsDiv = document.getElementById('weightInputs');
+    const priceInputsDiv = document.getElementById('priceInputs');
+    
+    const inputQuantity = document.getElementById('inputQuantity');
+    const inputUnit = document.getElementById('inputUnit');
+    const inputMoneyInput = document.getElementById('inputMoney');
+    
+    const inputPrice = document.getElementById('inputPrice');
+    const baseQuantity = document.getElementById('baseQuantity');
+    const baseUnit = document.getElementById('baseUnit');
+    const resultUnit = document.getElementById('resultUnit');
+    
+    const conversionResultsDiv = document.getElementById('conversionResults');
+    const calculatedRateDisplay = document.getElementById('calculatedRate');
+    const finalOutputLabel = document.getElementById('finalOutputLabel');
+    const finalOutputValue = document.getElementById('finalOutputValue');
+    
+    let allConversionResults = {};
+    let currentMode = 'weight'; // Default mode
+
+    /**
+     * ဂဏန်းများကို မြန်မာလို ဖတ်ရလွယ်ကူအောင် ကိန်းပြည့် ၃ နေရာအထိ ဖြတ်တောက်သည်။
+     * @param {number} value - ဖြတ်တောက်လိုသော ကိန်းဂဏန်း။
+     * @param {number} decimals - ကိန်းပြည့် နေရာအရေအတွက် (0 = ကိန်းပြည့်သာ).
+     * @returns {string} - ဖြတ်တောက်ပြီးသော စာသား.
+     */
+    function formatNumber(value, decimals = 3) {
+        if (typeof value !== 'number' || isNaN(value)) {
+            return '0';
+        }
+        if (decimals === 0) {
+            return Math.round(value).toLocaleString('en-US'); 
+        }
+        return value.toFixed(decimals).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+    
+    /**
+     * တွက်ချက်ထားသော အလေးချိန်အားလုံးကို UI တွင် ပြသသည်။
+     */
+    function displayConversionResults() {
+        const selectedUnit = resultUnit.value;
+        const totalWeightResult = allConversionResults[selectedUnit] || 0;
+
+        let html = '';
+        const unitsOrder = ['kg', 'g', 'peittha', 'kyat_thar'];
+        
+        for (const unit of unitsOrder) {
+            if (allConversionResults[unit] !== undefined) {
+                const value = allConversionResults[unit];
+                const name = UNIT_NAMES[unit];
+                const isSelected = unit === selectedUnit;
+                
+                html += `
+                    <div class="flex justify-between items-center p-2 rounded-lg border-l-4 transition duration-150 ${isSelected ? 'bg-indigo-50 border-indigo-600 font-bold' : 'bg-white border-gray-200'}">
+                        <span class="font-semibold text-gray-600">${name}:</span>
+                        <span class="text-lg font-mono text-gray-900">${formatNumber(value, 3)}</span>
+                    </div>
+                `;
+            }
+        }
+        conversionResultsDiv.innerHTML = html;
+        
+        // Final Output Label ကို Mode အလိုက် ပြောင်းလဲပြီး Total Weight ကိုပြသခြင်း
+        if (currentMode === 'price') {
+             // ဈေးနှုန်းဖြင့် တွက်ချက်ပါက ရလဒ်မှာ အလေးချိန်ဖြစ်သည်
+            finalOutputLabel.textContent = `ရရှိနိုင်သော ပမာဏ (${UNIT_NAMES[selectedUnit]})`;
+            // ယူနစ်ကို ဖြုတ်ပြီး ပမာဏကိုသာ ပြသရန်
+            finalOutputValue.textContent = `${formatNumber(totalWeightResult, 3)} ${UNIT_NAMES[selectedUnit].split(' ')[0]}`; 
+        }
+        
+    }
+
+    /**
+     * Mode ပြောင်းလဲခြင်း (Weight <-> Price)
+     * @param {string} mode - 'weight' or 'price'.
+     */
+    function switchMode(mode) {
+        currentMode = mode;
+        
+        // Tab Styles ပြောင်းလဲခြင်း
+        if (mode === 'weight') {
+            weightTab.classList.add('tab-active');
+            weightTab.classList.remove('tab-inactive');
+            priceTab.classList.remove('tab-active');
+            priceTab.classList.add('tab-inactive');
+            weightInputsDiv.classList.remove('hidden');
+            priceInputsDiv.classList.add('hidden');
+            finalOutputLabel.textContent = 'စုစုပေါင်း ကုန်ကျငွေ'; // Reset label
+        } else {
+            priceTab.classList.add('tab-active');
+            priceTab.classList.remove('tab-inactive');
+            weightTab.classList.remove('tab-active');
+            weightTab.classList.add('tab-inactive');
+            priceInputsDiv.classList.remove('hidden');
+            weightInputsDiv.classList.add('hidden');
+            // Final Output Label ကို displayConversionResults() ထဲမှာ ပြောင်းလဲပါမည်
+        }
+        
+        // Mode ပြောင်းတာနဲ့ တွက်ချက်မှု ပြုလုပ်
+        calculate();
+    }
+
+    /**
+     * အချက်အလက်များ အားလုံးကို ဖတ်ကာ အလေးချိန် ပြောင်းလဲတွက်ချက်ပြီး ဈေးနှုန်းတွက်ချက်မှုများ ပြုလုပ်သည်။
+     */
+    function calculate() {
+        
+        // --- ၁။ ဈေးနှုန်း (Price Per Gram) တွက်ချက်ခြင်း (Mode 2 မျိုးလုံးအတွက် လိုအပ်) ---
+        const priceValue = parseFloat(inputPrice.value) || 0;
+        const baseQty = parseFloat(baseQuantity.value) || 1;
+        const priceBaseUnit = baseUnit.value;
+        
+        let pricePerGram = 0;
+        let unitPriceForDisplay = 0; 
+        
+        if (priceValue > 0 && baseQty > 0) {
+            // ဥပမာ: ၂၅၀၀၀ ကျပ် / ၁ ကျပ်သား = unitPriceForDisplay (တစ်ယူနစ်ဈေး)
+            unitPriceForDisplay = priceValue / baseQty; 
+            
+            // ၁ ဂရမ်ကို ဈေးနှုန်း ဘယ်လောက်လဲ တွက်ခြင်း (Price Per Gram)
+            const gramsPerPriceUnit = CONVERSION_FACTORS[priceBaseUnit]; 
+            pricePerGram = unitPriceForDisplay / gramsPerPriceUnit;
+        }
+
+        // Section ခ။ တွင် အခြေခံယူနစ် တစ်ခု၏ တန်ဖိုးကို ပြသခြင်း
+        const selectedBaseUnitName = UNIT_NAMES[priceBaseUnit];
+        const displayRate = formatNumber(unitPriceForDisplay, 3);
+        const rateLabel = document.getElementById('pricePerBaseUnit').querySelector('span');
+        rateLabel.innerHTML = `(၁ ${selectedBaseUnitName} တန်ဖိုး: <span class="font-bold text-lg text-red-600">${displayRate}</span> MMK)`;
+
+
+        // --- ၂။ Mode အလိုက် အလေးချိန် (သို့) ဈေးနှုန်း တွက်ချက်ခြင်း ---
+        let totalGrams = 0;
+        let finalCost = 0;
+        
+        if (currentMode === 'weight') {
+            // Mode A: အလေးချိန်ကို ထည့်သွင်းပြီး စုစုပေါင်း ဈေးနှုန်းကို တွက်မည်
+            const quantity = parseFloat(inputQuantity.value) || 0;
+            const fromUnit = inputUnit.value;
+            
+            totalGrams = quantity * CONVERSION_FACTORS[fromUnit];
+            finalCost = totalGrams * pricePerGram;
+            
+            finalOutputLabel.textContent = 'စုစုပေါင်း ကုန်ကျငွေ';
+            finalOutputValue.textContent = `${formatNumber(finalCost, 0)} ကျပ်`;
+
+        } else { 
+            // Mode B: ငွေပမာဏကို ထည့်သွင်းပြီး ဝယ်ယူနိုင်သော အလေးချိန်ကို တွက်မည်
+            const inputMoney = parseFloat(inputMoneyInput.value) || 0;
+            finalCost = inputMoney; 
+            
+            if (pricePerGram > 0) {
+                totalGrams = finalCost / pricePerGram;
+            } else {
+                totalGrams = 0;
+            }
+            // Final Output Label သည် displayConversionResults() တွင် အလေးချိန်ယူနစ်အလိုက် ပြောင်းလဲပါမည်
+        }
+        
+        // --- ၃။ ရလဒ်များအားလုံးကို Update လုပ်ခြင်း ---
+        
+        // ဂရမ်မှ တစ်ခြားယူနစ်များသို့ ပြောင်းလဲခြင်း
+        allConversionResults = {
+            'kg': totalGrams / CONVERSION_FACTORS['kg'],
+            'g': totalGrams,
+            'peittha': totalGrams / CONVERSION_FACTORS['peittha'],
+            'kyat_thar': totalGrams / CONVERSION_FACTORS['kyat_thar']
+        };
+
+        // Conversion ရလဒ်များနှင့် Final Output ကို ပြသခြင်း
+        displayConversionResults();
+    }
+
+    // စတင်ဖွင့်လှစ်ချိန်တွင် စတင်တွက်ချက်ရန်
+    window.onload = function() {
+        // Default mode ကို စစချင်းမှာ 'weight' အဖြစ် သတ်မှတ်
+        switchMode('weight'); 
+        // တွက်ချက်မှု စတင်
+        calculate();
+    };
+</script>
+
+</body>
+</html>
